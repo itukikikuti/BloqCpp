@@ -1,0 +1,216 @@
+#include "Header.hpp"
+
+namespace bloq
+{
+	Priority Expression::GetInfixPriority(const Token& token)
+	{
+		switch (token.type)
+		{
+		case TokenType::Percent:
+			return Priority::MulDivMod;
+		case TokenType::Equal:
+			return Priority::Equals;
+		case TokenType::Less:
+			return Priority::LessGreater;
+		}
+
+		return Priority::Lowest;
+	}
+
+	std::unique_ptr<Expression> Expression::Parse(const Priority& priority, const Interpreter& interpreter, int& i)
+	{
+		std::unique_ptr<Expression> expression = nullptr;
+
+		switch (interpreter.GetToken(i).type)
+		{
+		case TokenType::Increment:
+			expression = std::make_unique<IncrementExpression>(interpreter, i);
+			break;
+		case TokenType::IntLiteral:
+			expression = std::make_unique<IntLiteralExpression>(interpreter, i);
+			break;
+		case TokenType::StringLiteral:
+			expression = std::make_unique<StringLiteralExpression>(interpreter, i);
+			break;
+		case TokenType::Identifier:
+			expression = std::make_unique<IdentifierExpression>(interpreter, i);
+			break;
+		}
+
+		while (interpreter.GetToken(i + 1).type != TokenType::NewLine && priority < GetInfixPriority(interpreter.GetToken(i + 1)))
+		{
+			++i;
+			expression = InfixExpression::Parse(expression, interpreter, i);
+		}
+
+		return std::move(expression);
+	}
+
+	std::ostream& operator<<(std::ostream& out, const Expression& expression)
+	{
+		expression.ToCode(out);
+		return out;
+	}
+
+	std::unique_ptr<InfixExpression> InfixExpression::Parse(std::unique_ptr<Expression>& left, const Interpreter& interpreter, int& i)
+	{
+		std::unique_ptr<InfixExpression> expression = nullptr;
+
+		switch (interpreter.GetToken(i).type)
+		{
+		case TokenType::Percent:
+			expression = std::make_unique<ModExpression>(interpreter, i);
+			break;
+		case TokenType::Equal:
+			expression = std::make_unique<EqualExpression>(interpreter, i);
+			break;
+		case TokenType::Less:
+			expression = std::make_unique<LessExpression>(interpreter, i);
+			break;
+		}
+
+		expression->left = std::move(left);
+
+		Priority priority = GetInfixPriority(interpreter.GetToken(i));
+		++i;
+		expression->right = Expression::Parse(priority, interpreter, i);
+
+		return std::move(expression);
+	}
+
+	IncrementExpression::IncrementExpression(const Interpreter& interpreter, int& i)
+	{
+		++i;
+		right = Expression::Parse(Priority::Prefix, interpreter, i);
+	}
+
+	std::unique_ptr<Value> IncrementExpression::Evaluate() const
+	{
+		return std::move(std::make_unique<IntValue>());
+	}
+
+	void IncrementExpression::ToCode(std::ostream& out) const
+	{
+		out << "++ " << *right;
+	}
+
+	IntLiteralExpression::IntLiteralExpression(const Interpreter& interpreter, int& i)
+	{
+		value = std::stoi(interpreter.GetToken(i).literal);
+	}
+
+	std::unique_ptr<Value> IntLiteralExpression::Evaluate() const
+	{
+		return std::move(std::make_unique<IntValue>(value));
+	}
+
+	void IntLiteralExpression::ToCode(std::ostream& out) const
+	{
+		out << value;
+	}
+
+	StringLiteralExpression::StringLiteralExpression(const Interpreter& interpreter, int& i)
+	{
+		value = interpreter.GetToken(i).literal;
+	}
+
+	std::unique_ptr<Value> StringLiteralExpression::Evaluate() const
+	{
+		return std::move(std::make_unique<StringValue>(value));
+	}
+
+	void StringLiteralExpression::ToCode(std::ostream& out) const
+	{
+		out << value;
+	}
+
+	IdentifierExpression::IdentifierExpression(const Interpreter& interpreter, int& i)
+	{
+		identifier = interpreter.GetToken(i).literal;
+	}
+
+	std::unique_ptr<Value> IdentifierExpression::Evaluate() const
+	{
+		return std::move(std::make_unique<IntValue>());
+	}
+
+	void IdentifierExpression::ToCode(std::ostream& out) const
+	{
+		out << identifier;
+	}
+
+	ModExpression::ModExpression(const Interpreter& interpreter, int& i)
+	{
+	}
+
+	std::unique_ptr<Value> ModExpression::Evaluate() const
+	{
+		auto ltemp = left->Evaluate();
+		auto rtemp = right->Evaluate();
+		IntValue* lvalue = dynamic_cast<IntValue*>(ltemp.get());
+		IntValue* rvalue = dynamic_cast<IntValue*>(rtemp.get());
+
+		if (lvalue == nullptr || rvalue == nullptr)
+		{
+			IllegalExpressionTypeError();
+			return nullptr;
+		}
+
+		return std::move(std::make_unique<IntValue>(lvalue->value % rvalue->value));
+	}
+
+	void ModExpression::ToCode(std::ostream& out) const
+	{
+		out << *left << " % " << *right;
+	}
+
+	EqualExpression::EqualExpression(const Interpreter& interpreter, int& i)
+	{
+	}
+
+	std::unique_ptr<Value> EqualExpression::Evaluate() const
+	{
+		auto ltemp = left->Evaluate();
+		auto rtemp = right->Evaluate();
+		IntValue* lvalue = dynamic_cast<IntValue*>(ltemp.get());
+		IntValue* rvalue = dynamic_cast<IntValue*>(rtemp.get());
+
+		if (lvalue == nullptr || rvalue == nullptr)
+		{
+			IllegalExpressionTypeError();
+			return nullptr;
+		}
+
+		return std::move(std::make_unique<BoolValue>(lvalue->value == rvalue->value));
+	}
+
+	void EqualExpression::ToCode(std::ostream& out) const
+	{
+		out << *left << " == " << *right;
+	}
+
+	LessExpression::LessExpression(const Interpreter& interpreter, int& i)
+	{
+	}
+
+	std::unique_ptr<Value> LessExpression::Evaluate() const
+	{
+		auto ltemp = left->Evaluate();
+		auto rtemp = right->Evaluate();
+		IntValue* lvalue = dynamic_cast<IntValue*>(ltemp.get());
+		IntValue* rvalue = dynamic_cast<IntValue*>(rtemp.get());
+
+		if (lvalue == nullptr || rvalue == nullptr)
+		{
+			IllegalExpressionTypeError();
+			return nullptr;
+		}
+
+		return std::move(std::make_unique<BoolValue>(lvalue->value < rvalue->value));
+	}
+
+	void LessExpression::ToCode(std::ostream& out) const
+	{
+		out << *left << " < " << *right;
+	}
+}

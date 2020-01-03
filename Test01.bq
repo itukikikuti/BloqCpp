@@ -1,0 +1,8 @@
+++ i
+++ i
+++ i
+if 0 == 0
+print "aaa"
+print "bbb"
+print i
+end
