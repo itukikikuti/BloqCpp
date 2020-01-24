@@ -55,7 +55,7 @@ namespace bloq
 		++i;
 		auto& t = endTokenTypes;
 
-		// find==end‚ÅendTokenTypes‚Ì’†‚ÉcurrentToken‚ª‚ ‚é‚©’²‚×‚Ä‚é
+		// find==endã§endTokenTypesã®ä¸­ã«currentTokenãŒã‚ã‚‹ã‹èª¿ã¹ã¦ã‚‹
 		while (std::find(t.begin(), t.end(), interpreter.GetToken(i).type) == t.end() && interpreter.GetToken(i).type != TokenType::Eof)
 		{
 			auto statement = Statement::Parse(interpreter, i);
@@ -88,7 +88,7 @@ namespace bloq
 		++i;
 		auto condition = Expression::Parse(Priority::Lowest, interpreter, i);
 		++i;
-		// make_unique‚Åinitializer_list‚ªg‚¦‚Ë‚¦‚©‚ç‚±‚¤‚È‚Á‚½(‚«‚Á‚½‚Ë‚¦)
+		// make_uniqueã§initializer_listãŒä½¿ãˆã­ãˆã‹ã‚‰ã“ã†ãªã£ãŸ(ãã£ãŸã­ãˆ)
 		auto then = std::unique_ptr<BlockStatement>(new BlockStatement(interpreter, i, { TokenType::End }));
 		++i;
 

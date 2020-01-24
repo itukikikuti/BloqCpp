@@ -29,10 +29,10 @@ namespace bloq
 	{
 		code += "\n";
 
-		// ‰üs‚ð‰ÂŽ‹‰»‚·‚é(‰º‚ÅƒzƒƒCƒgƒXƒy[ƒX‚Å•ªŠ„‚·‚é‚Ì‚Å‘OŒã‚ÉƒXƒy[ƒX‚ð‘}“ü)
+		// æ”¹è¡Œã‚’å¯è¦–åŒ–ã™ã‚‹(ä¸‹ã§ãƒ›ãƒ¯ã‚¤ãƒˆã‚¹ãƒšãƒ¼ã‚¹ã§åˆ†å‰²ã™ã‚‹ã®ã§å‰å¾Œã«ã‚¹ãƒšãƒ¼ã‚¹ã‚’æŒ¿å…¥)
 		code = std::regex_replace(code, std::regex(R"(\n+)"), " \\n ");
 
-		// ƒzƒƒCƒgƒXƒy[ƒX‚Å•ªŠ„‚·‚é
+		// ãƒ›ãƒ¯ã‚¤ãƒˆã‚¹ãƒšãƒ¼ã‚¹ã§åˆ†å‰²ã™ã‚‹
 		std::regex pattern(R"(\s+)");
 		std::sregex_token_iterator itr(code.begin(), code.end(), pattern, -1), end;
 
