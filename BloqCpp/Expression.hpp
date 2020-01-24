@@ -17,6 +17,7 @@ namespace bloq
 		static Priority GetInfixPriority(const Token& token);
 	public:
 		static std::unique_ptr<Expression> Parse(const Priority& priority, const Interpreter& interpreter, int& i);
+        virtual ~Expression() = default;
 		virtual std::unique_ptr<Value> Evaluate() const = 0;
 		virtual void ToCode(std::ostream& out) const = 0;
 	};

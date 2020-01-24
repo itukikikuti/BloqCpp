@@ -32,7 +32,6 @@
 		AF77BFB523DAB33400165A35 /* Header.hpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.h; path = Header.hpp; sourceTree = "<group>"; };
 		AF77BFB623DAB33400165A35 /* Value.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = Value.cpp; sourceTree = "<group>"; };
 		AF77BFB723DAB33400165A35 /* Expression.hpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.h; path = Expression.hpp; sourceTree = "<group>"; };
-		AF77BFB823DAB33400165A35 /* Error.hpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.h; path = Error.hpp; sourceTree = "<group>"; };
 		AF77BFB923DAB33400165A35 /* Token.hpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.h; path = Token.hpp; sourceTree = "<group>"; };
 		AF77BFBA23DAB33400165A35 /* Main.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = Main.cpp; sourceTree = "<group>"; };
 		AF77BFBB23DAB33400165A35 /* Expression.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = Expression.cpp; sourceTree = "<group>"; };
@@ -73,7 +72,6 @@
 		AF77BFAC23DAB27400165A35 /* BloqCpp */ = {
 			isa = PBXGroup;
 			children = (
-				AF77BFB823DAB33400165A35 /* Error.hpp */,
 				AF77BFBB23DAB33400165A35 /* Expression.cpp */,
 				AF77BFB723DAB33400165A35 /* Expression.hpp */,
 				AF77BFB523DAB33400165A35 /* Header.hpp */,

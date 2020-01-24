@@ -4,6 +4,7 @@ namespace bloq
 {
 	struct Value
 	{
+        virtual ~Value() = default;
 		virtual void ToCode(std::ostream& out) const = 0;
 	};
 

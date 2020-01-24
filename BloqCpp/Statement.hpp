@@ -6,6 +6,7 @@ namespace bloq
 	{
 	public:
 		static std::unique_ptr<Statement> Parse(const Interpreter& interpreter, int& i);
+        virtual ~Statement() = default;
 		virtual void Evaluate() const = 0;
 		virtual void ToCode(std::ostream& out) const = 0;
 	};

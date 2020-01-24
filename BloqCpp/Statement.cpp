@@ -7,12 +7,12 @@ namespace bloq
 		switch (interpreter.GetToken(i).type)
 		{
 		case TokenType::If:
-			return std::move(std::make_unique<IfStatement>(interpreter, i));
+			return std::make_unique<IfStatement>(interpreter, i);
 		case TokenType::Print:
-			return std::move(std::make_unique<PrintStatement>(interpreter, i));
+			return std::make_unique<PrintStatement>(interpreter, i);
+        default:
+            return std::make_unique<ExpressionStatement>(interpreter, i);
 		}
-
-		return std::move(std::make_unique<ExpressionStatement>(interpreter, i));
 	}
 
 	std::ostream& operator<<(std::ostream& out, const Statement& statement)
@@ -56,7 +56,7 @@ namespace bloq
 		auto& t = endTokenTypes;
 
 		// find==endでendTokenTypesの中にcurrentTokenがあるか調べてる
-		while (std::find(t.begin(), t.end(), interpreter.GetToken(i).type) == t.end() && interpreter.GetToken(i).type != TokenType::Eof)
+		while (std::find(t.begin(), t.end(), interpreter.GetToken(i).type) == t.end() and interpreter.GetToken(i).type != TokenType::Eof)
 		{
 			auto statement = Statement::Parse(interpreter, i);
 
@@ -102,8 +102,7 @@ namespace bloq
 
 		if (value == nullptr)
 		{
-			IllegalExpressionTypeError();
-			return;
+			throw std::runtime_error("");
 		}
 
 		if (value->value)

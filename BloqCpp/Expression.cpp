@@ -12,9 +12,10 @@ namespace bloq
 			return Priority::Equals;
 		case TokenType::Less:
 			return Priority::LessGreater;
+        default:
+            return Priority::Lowest;
 		}
 
-		return Priority::Lowest;
 	}
 
 	std::unique_ptr<Expression> Expression::Parse(const Priority& priority, const Interpreter& interpreter, int& i)
@@ -37,7 +38,7 @@ namespace bloq
 			break;
 		}
 
-		while (interpreter.GetToken(i + 1).type != TokenType::NewLine && priority < GetInfixPriority(interpreter.GetToken(i + 1)))
+		while (interpreter.GetToken(i + 1).type != TokenType::NewLine and priority < GetInfixPriority(interpreter.GetToken(i + 1)))
 		{
 			++i;
 			expression = InfixExpression::Parse(expression, interpreter, i);
@@ -66,7 +67,7 @@ namespace bloq
 			break;
 		case TokenType::Less:
 			expression = std::make_unique<LessExpression>(interpreter, i);
-			break;
+            break;
 		}
 
 		expression->left = std::move(left);
@@ -86,7 +87,7 @@ namespace bloq
 
 	std::unique_ptr<Value> IncrementExpression::Evaluate() const
 	{
-		return std::move(std::make_unique<IntValue>());
+		return std::make_unique<IntValue>();
 	}
 
 	void IncrementExpression::ToCode(std::ostream& out) const
@@ -101,7 +102,7 @@ namespace bloq
 
 	std::unique_ptr<Value> IntLiteralExpression::Evaluate() const
 	{
-		return std::move(std::make_unique<IntValue>(value));
+		return std::make_unique<IntValue>(value);
 	}
 
 	void IntLiteralExpression::ToCode(std::ostream& out) const
@@ -116,7 +117,7 @@ namespace bloq
 
 	std::unique_ptr<Value> StringLiteralExpression::Evaluate() const
 	{
-		return std::move(std::make_unique<StringValue>(value));
+		return std::make_unique<StringValue>(value);
 	}
 
 	void StringLiteralExpression::ToCode(std::ostream& out) const
@@ -131,7 +132,7 @@ namespace bloq
 
 	std::unique_ptr<Value> IdentifierExpression::Evaluate() const
 	{
-		return std::move(std::make_unique<IntValue>());
+		return std::make_unique<IntValue>();
 	}
 
 	void IdentifierExpression::ToCode(std::ostream& out) const
@@ -150,13 +151,12 @@ namespace bloq
 		IntValue* lvalue = dynamic_cast<IntValue*>(ltemp.get());
 		IntValue* rvalue = dynamic_cast<IntValue*>(rtemp.get());
 
-		if (lvalue == nullptr || rvalue == nullptr)
+		if (lvalue == nullptr or rvalue == nullptr)
 		{
-			IllegalExpressionTypeError();
-			return nullptr;
+            throw std::runtime_error("");
 		}
 
-		return std::move(std::make_unique<IntValue>(lvalue->value % rvalue->value));
+		return std::make_unique<IntValue>(lvalue->value % rvalue->value);
 	}
 
 	void ModExpression::ToCode(std::ostream& out) const
@@ -175,13 +175,12 @@ namespace bloq
 		IntValue* lvalue = dynamic_cast<IntValue*>(ltemp.get());
 		IntValue* rvalue = dynamic_cast<IntValue*>(rtemp.get());
 
-		if (lvalue == nullptr || rvalue == nullptr)
+		if (lvalue == nullptr or rvalue == nullptr)
 		{
-			IllegalExpressionTypeError();
-			return nullptr;
+            throw std::runtime_error("");
 		}
 
-		return std::move(std::make_unique<BoolValue>(lvalue->value == rvalue->value));
+		return std::make_unique<BoolValue>(lvalue->value == rvalue->value);
 	}
 
 	void EqualExpression::ToCode(std::ostream& out) const
@@ -200,13 +199,12 @@ namespace bloq
 		IntValue* lvalue = dynamic_cast<IntValue*>(ltemp.get());
 		IntValue* rvalue = dynamic_cast<IntValue*>(rtemp.get());
 
-		if (lvalue == nullptr || rvalue == nullptr)
+		if (lvalue == nullptr or rvalue == nullptr)
 		{
-			IllegalExpressionTypeError();
-			return nullptr;
+            throw std::runtime_error("");
 		}
 
-		return std::move(std::make_unique<BoolValue>(lvalue->value < rvalue->value));
+		return std::make_unique<BoolValue>(lvalue->value < rvalue->value);
 	}
 
 	void LessExpression::ToCode(std::ostream& out) const

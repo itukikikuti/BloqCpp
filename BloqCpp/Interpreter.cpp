@@ -56,7 +56,7 @@ namespace bloq
 	{
 		int i = 0;
 		root = std::make_unique<RootStatement>(*this, i);
-#ifdef _DEBUG
+#if defined(_DEBUG) or defined(DEBUG)
 		std::cout << "Parse" << std::endl << *root << std::endl;
 #endif
 	}
@@ -75,7 +75,7 @@ namespace bloq
 				return Token(tokenPattern.tokenType, literal);
 			}
 		}
-
-		IllegalTokenError();
+        
+        throw std::runtime_error("");
 	}
 }
