@@ -2,22 +2,6 @@
 
 namespace bloq
 {
-	Priority Expression::GetInfixPriority(const Token& token)
-	{
-		switch (token.type)
-		{
-		case TokenType::Percent:
-			return Priority::MulDivMod;
-		case TokenType::Equal:
-			return Priority::Equals;
-		case TokenType::Less:
-			return Priority::LessGreater;
-        default:
-            return Priority::Lowest;
-		}
-
-	}
-
 	std::unique_ptr<Expression> Expression::Parse(const Priority& priority, const Interpreter& interpreter, int& i)
 	{
 		std::unique_ptr<Expression> expression = nullptr;
@@ -46,6 +30,21 @@ namespace bloq
 
 		return std::move(expression);
 	}
+
+    Priority Expression::GetInfixPriority(const Token& token)
+    {
+        switch (token.type)
+        {
+        case TokenType::Percent:
+            return Priority::MulDivMod;
+        case TokenType::Equal:
+            return Priority::Equals;
+        case TokenType::Less:
+            return Priority::LessGreater;
+        default:
+            return Priority::Lowest;
+        }
+    }
 
 	std::ostream& operator<<(std::ostream& out, const Expression& expression)
 	{

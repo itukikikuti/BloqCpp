@@ -44,14 +44,6 @@ namespace bloq
 		}
 	}
 
-	Token Interpreter::GetToken(const int& i) const
-	{
-		if (tokens.size() > i)
-			return tokens[i];
-
-		return Token(TokenType::Eof, "");
-	}
-
 	void Interpreter::Parse()
 	{
 		int i = 0;
@@ -65,6 +57,14 @@ namespace bloq
 	{
 		root->Evaluate();
 	}
+
+    Token Interpreter::GetToken(const int& i) const
+    {
+        if (tokens.size() > i)
+            return tokens[i];
+
+        return Token(TokenType::Eof, "");
+    }
 
 	Token Interpreter::ToToken(const std::string& literal)
 	{

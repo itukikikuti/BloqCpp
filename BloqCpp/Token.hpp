@@ -25,10 +25,13 @@ namespace bloq
 
 	struct Token
 	{
-		TokenType type;
-		std::string literal;
-
-		Token(TokenType type, std::string literal) : type(type), literal(literal) {}
+		Token(TokenType type, std::string literal) :
+            type(type),
+            literal(literal)
+        {
+        }
+        TokenType type;
+        std::string literal;
 	};
 
 	inline std::ostream& operator<<(std::ostream& out, const Token& token)

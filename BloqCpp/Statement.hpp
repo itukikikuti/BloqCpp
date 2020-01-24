@@ -16,21 +16,19 @@ namespace bloq
 	class RootStatement : public Statement
 	{
 	public:
-		std::vector<std::unique_ptr<Statement>> statements;
-
 		RootStatement(const Interpreter& interpreter, int& i);
 		virtual void Evaluate() const override;
 		virtual void ToCode(std::ostream& out) const override;
+        std::vector<std::unique_ptr<Statement>> statements;
 	};
 
 	class BlockStatement : public Statement
 	{
 	public:
-		std::vector<std::unique_ptr<Statement>> statements;
-
 		BlockStatement(const Interpreter& interpreter, int& i, const std::initializer_list<TokenType>& endTokenTypes);
 		virtual void Evaluate() const override;
 		virtual void ToCode(std::ostream& out) const override;
+        std::vector<std::unique_ptr<Statement>> statements;
 	};
 
 	class IfStatement : public Statement
@@ -38,40 +36,35 @@ namespace bloq
 	public:
 		struct Pair
 		{
-			std::unique_ptr<Expression> condition = nullptr;
-			std::unique_ptr<BlockStatement> then = nullptr;
-
 			Pair(std::unique_ptr<Expression>& condition, std::unique_ptr<BlockStatement>& then)
 			{
 				this->condition = std::move(condition);
 				this->then = std::move(then);
 			}
+            std::unique_ptr<Expression> condition = nullptr;
+            std::unique_ptr<BlockStatement> then = nullptr;
 		};
-
-		std::vector<Pair> pairs;
-
 		IfStatement(const Interpreter& interpreter, int& i);
 		virtual void Evaluate() const override;
 		virtual void ToCode(std::ostream& out) const override;
+        std::vector<Pair> pairs;
 	};
 
 	class PrintStatement : public Statement
 	{
 	public:
-		std::unique_ptr<Expression> expression = nullptr;
-
 		PrintStatement(const Interpreter& interpreter, int& i);
 		virtual void Evaluate() const override;
 		virtual void ToCode(std::ostream& out) const override;
+        std::unique_ptr<Expression> expression = nullptr;
 	};
 
 	class ExpressionStatement : public Statement
 	{
 	public:
-		std::unique_ptr<Expression> expression = nullptr;
-
 		ExpressionStatement(const Interpreter& interpreter, int& i);
 		virtual void Evaluate() const override;
 		virtual void ToCode(std::ostream& out) const override;
+        std::unique_ptr<Expression> expression = nullptr;
 	};
 }

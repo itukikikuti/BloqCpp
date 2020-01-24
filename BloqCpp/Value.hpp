@@ -12,25 +12,22 @@ namespace bloq
 
 	struct IntValue : public Value
 	{
-		int value;
-
 		IntValue(const int& value = 0);
 		virtual void ToCode(std::ostream& out) const override;
+        int value;
 	};
 
 	struct BoolValue : public Value
 	{
-		bool value;
-
-		BoolValue(const bool& value = 0);
+		BoolValue(const bool& value = false);
 		virtual void ToCode(std::ostream& out) const override;
+        bool value;
 	};
 
 	struct StringValue : public Value
 	{
-		std::string value;
-
 		StringValue(const std::string& value = "");
 		virtual void ToCode(std::ostream& out) const override;
+        std::string value;
 	};
 }
