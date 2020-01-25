@@ -2,9 +2,6 @@
 
 namespace bloq
 {
-	enum class Priority;
-	class Expression;
-	class Statement;
 	class RootStatement;
 
 	class Interpreter
@@ -15,6 +12,7 @@ namespace bloq
 		void Parse();
 		void Evaluate();
         Token GetToken(const int& i) const;
+        std::map<std::string, std::shared_ptr<Value>> variables;
 
 	private:
         struct TokenPattern

@@ -55,7 +55,7 @@ namespace bloq
 
 	void Interpreter::Evaluate()
 	{
-		root->Evaluate();
+		root->Evaluate(*this);
 	}
 
     Token Interpreter::GetToken(const int& i) const

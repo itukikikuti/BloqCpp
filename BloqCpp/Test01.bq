@@ -1,8 +1,11 @@
+int i
+int j
+++ j
+++ j
 ++ i
-++ i
-++ i
-if 0 == 0
+if j == 2
 print "aaa"
 print "bbb"
 print i
+print j
 end

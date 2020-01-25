@@ -84,9 +84,19 @@ namespace bloq
 		right = Expression::Parse(Priority::Prefix, interpreter, i);
 	}
 
-	std::unique_ptr<Value> IncrementExpression::Evaluate() const
+	std::shared_ptr<Value> IncrementExpression::Evaluate(Interpreter& interpreter) const
 	{
-		return std::make_unique<IntValue>();
+        auto temp = right->Evaluate(interpreter);
+        IntValue* value = dynamic_cast<IntValue*>(temp.get());
+
+        if (value == nullptr)
+        {
+            throw std::runtime_error("");
+        }
+        
+        ++value->value;
+
+        return temp;
 	}
 
 	void IncrementExpression::ToCode(std::ostream& out) const
@@ -99,9 +109,9 @@ namespace bloq
 		value = std::stoi(interpreter.GetToken(i).literal);
 	}
 
-	std::unique_ptr<Value> IntLiteralExpression::Evaluate() const
+	std::shared_ptr<Value> IntLiteralExpression::Evaluate(Interpreter& interpreter) const
 	{
-		return std::make_unique<IntValue>(value);
+		return std::make_shared<IntValue>(value);
 	}
 
 	void IntLiteralExpression::ToCode(std::ostream& out) const
@@ -114,9 +124,9 @@ namespace bloq
 		value = interpreter.GetToken(i).literal;
 	}
 
-	std::unique_ptr<Value> StringLiteralExpression::Evaluate() const
+	std::shared_ptr<Value> StringLiteralExpression::Evaluate(Interpreter& interpreter) const
 	{
-		return std::make_unique<StringValue>(value);
+		return std::make_shared<StringValue>(value);
 	}
 
 	void StringLiteralExpression::ToCode(std::ostream& out) const
@@ -129,9 +139,12 @@ namespace bloq
 		identifier = interpreter.GetToken(i).literal;
 	}
 
-	std::unique_ptr<Value> IdentifierExpression::Evaluate() const
+	std::shared_ptr<Value> IdentifierExpression::Evaluate(Interpreter& interpreter) const
 	{
-		return std::make_unique<IntValue>();
+        if (interpreter.variables.count(identifier) == 0)
+            throw std::runtime_error("");
+        
+		return interpreter.variables[identifier];
 	}
 
 	void IdentifierExpression::ToCode(std::ostream& out) const
@@ -143,10 +156,10 @@ namespace bloq
 	{
 	}
 
-	std::unique_ptr<Value> ModExpression::Evaluate() const
+	std::shared_ptr<Value> ModExpression::Evaluate(Interpreter& interpreter) const
 	{
-		auto ltemp = left->Evaluate();
-		auto rtemp = right->Evaluate();
+		auto ltemp = left->Evaluate(interpreter);
+		auto rtemp = right->Evaluate(interpreter);
 		IntValue* lvalue = dynamic_cast<IntValue*>(ltemp.get());
 		IntValue* rvalue = dynamic_cast<IntValue*>(rtemp.get());
 
@@ -155,7 +168,7 @@ namespace bloq
             throw std::runtime_error("");
 		}
 
-		return std::make_unique<IntValue>(lvalue->value % rvalue->value);
+		return std::make_shared<IntValue>(lvalue->value % rvalue->value);
 	}
 
 	void ModExpression::ToCode(std::ostream& out) const
@@ -167,10 +180,10 @@ namespace bloq
 	{
 	}
 
-	std::unique_ptr<Value> EqualExpression::Evaluate() const
+	std::shared_ptr<Value> EqualExpression::Evaluate(Interpreter& interpreter) const
 	{
-		auto ltemp = left->Evaluate();
-		auto rtemp = right->Evaluate();
+		auto ltemp = left->Evaluate(interpreter);
+		auto rtemp = right->Evaluate(interpreter);
 		IntValue* lvalue = dynamic_cast<IntValue*>(ltemp.get());
 		IntValue* rvalue = dynamic_cast<IntValue*>(rtemp.get());
 
@@ -179,7 +192,7 @@ namespace bloq
             throw std::runtime_error("");
 		}
 
-		return std::make_unique<BoolValue>(lvalue->value == rvalue->value);
+		return std::make_shared<BoolValue>(lvalue->value == rvalue->value);
 	}
 
 	void EqualExpression::ToCode(std::ostream& out) const
@@ -191,10 +204,10 @@ namespace bloq
 	{
 	}
 
-	std::unique_ptr<Value> LessExpression::Evaluate() const
+	std::shared_ptr<Value> LessExpression::Evaluate(Interpreter& interpreter) const
 	{
-		auto ltemp = left->Evaluate();
-		auto rtemp = right->Evaluate();
+		auto ltemp = left->Evaluate(interpreter);
+		auto rtemp = right->Evaluate(interpreter);
 		IntValue* lvalue = dynamic_cast<IntValue*>(ltemp.get());
 		IntValue* rvalue = dynamic_cast<IntValue*>(rtemp.get());
 
@@ -203,7 +216,7 @@ namespace bloq
             throw std::runtime_error("");
 		}
 
-		return std::make_unique<BoolValue>(lvalue->value < rvalue->value);
+		return std::make_shared<BoolValue>(lvalue->value < rvalue->value);
 	}
 
 	void LessExpression::ToCode(std::ostream& out) const

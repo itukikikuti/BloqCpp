@@ -13,7 +13,7 @@ namespace bloq
 		this->value = value;
 	}
 
-	void bloq::IntValue::ToCode(std::ostream& out) const
+	void IntValue::ToCode(std::ostream& out) const
 	{
 		out << value;
 	}

@@ -10,6 +10,8 @@ namespace bloq
 			return std::make_unique<IfStatement>(interpreter, i);
 		case TokenType::Print:
 			return std::make_unique<PrintStatement>(interpreter, i);
+        case TokenType::Int:
+            return std::make_unique<IntStatement>(interpreter, i);
         default:
             return std::make_unique<ExpressionStatement>(interpreter, i);
 		}
@@ -34,11 +36,11 @@ namespace bloq
 		}
 	}
 
-	void RootStatement::Evaluate() const
+	void RootStatement::Evaluate(Interpreter& interpreter) const
 	{
 		for (auto& statement : statements)
 		{
-			statement->Evaluate();
+			statement->Evaluate(interpreter);
 		}
 	}
 
@@ -67,11 +69,11 @@ namespace bloq
 		}
 	}
 
-	void BlockStatement::Evaluate() const
+	void BlockStatement::Evaluate(Interpreter& interpreter) const
 	{
 		for (auto& statement : statements)
 		{
-			statement->Evaluate();
+			statement->Evaluate(interpreter);
 		}
 	}
 
@@ -95,9 +97,9 @@ namespace bloq
 		pairs.emplace_back(condition, then);
 	}
 
-	void IfStatement::Evaluate() const
+	void IfStatement::Evaluate(Interpreter& interpreter) const
 	{
-		auto temp = pairs[0].condition->Evaluate();
+		auto temp = pairs[0].condition->Evaluate(interpreter);
 		BoolValue* value = dynamic_cast<BoolValue*>(temp.get());
 
 		if (value == nullptr)
@@ -107,7 +109,7 @@ namespace bloq
 
 		if (value->value)
 		{
-			pairs[0].then->Evaluate();
+			pairs[0].then->Evaluate(interpreter);
 		}
 		else
 		{
@@ -127,9 +129,9 @@ namespace bloq
 		++i;
 	}
 
-	void PrintStatement::Evaluate() const
+	void PrintStatement::Evaluate(Interpreter& interpreter) const
 	{
-		std::cout << *expression->Evaluate() << std::endl;
+		std::cout << *expression->Evaluate(interpreter) << std::endl;
 	}
 
 	void PrintStatement::ToCode(std::ostream& out) const
@@ -143,13 +145,33 @@ namespace bloq
 		++i;
 	}
 
-	void ExpressionStatement::Evaluate() const
+	void ExpressionStatement::Evaluate(Interpreter& interpreter) const
 	{
-		auto _ = expression->Evaluate();
+		expression->Evaluate(interpreter);
 	}
 
 	void ExpressionStatement::ToCode(std::ostream& out) const
 	{
 		out << *expression;
 	}
+
+    IntStatement::IntStatement(const Interpreter& interpreter, int& i)
+    {
+        ++i;
+        if (interpreter.GetToken(i).type == TokenType::Identifier)
+        {
+            identifier = interpreter.GetToken(i).literal;
+        }
+        ++i;
+    }
+
+    void IntStatement::Evaluate(Interpreter& interpreter) const
+    {
+        interpreter.variables.emplace(identifier, std::make_shared<IntValue>(0));
+    }
+
+    void IntStatement::ToCode(std::ostream& out) const
+    {
+        out << "int " << identifier;
+    }
 }

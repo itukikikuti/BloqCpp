@@ -16,7 +16,7 @@ namespace bloq
 	public:
 		static std::unique_ptr<Expression> Parse(const Priority& priority, const Interpreter& interpreter, int& i);
         virtual ~Expression() = default;
-		virtual std::unique_ptr<Value> Evaluate() const = 0;
+		virtual std::shared_ptr<Value> Evaluate(Interpreter& interpreter) const = 0;
 		virtual void ToCode(std::ostream& out) const = 0;
         
     protected:
@@ -43,7 +43,7 @@ namespace bloq
 	{
 	public:
 		IncrementExpression(const Interpreter& interpreter, int& i);
-		virtual std::unique_ptr<Value> Evaluate() const override;
+		virtual std::shared_ptr<Value> Evaluate(Interpreter& interpreter) const override;
 		virtual void ToCode(std::ostream& out) const override;
 	};
 
@@ -51,7 +51,7 @@ namespace bloq
 	{
 	public:
 		IntLiteralExpression(const Interpreter& interpreter, int& i);
-		virtual std::unique_ptr<Value> Evaluate() const override;
+		virtual std::shared_ptr<Value> Evaluate(Interpreter& interpreter) const override;
 		virtual void ToCode(std::ostream& out) const override;
         int value;
 	};
@@ -60,7 +60,7 @@ namespace bloq
 	{
 	public:
 		StringLiteralExpression(const Interpreter& interpreter, int& i);
-		virtual std::unique_ptr<Value> Evaluate() const override;
+		virtual std::shared_ptr<Value> Evaluate(Interpreter& interpreter) const override;
 		virtual void ToCode(std::ostream& out) const override;
         std::string value;
 	};
@@ -69,7 +69,7 @@ namespace bloq
 	{
 	public:
 		IdentifierExpression(const Interpreter& interpreter, int& i);
-		virtual std::unique_ptr<Value> Evaluate() const override;
+		virtual std::shared_ptr<Value> Evaluate(Interpreter& interpreter) const override;
 		virtual void ToCode(std::ostream& out) const override;
         std::string identifier;
 	};
@@ -78,7 +78,7 @@ namespace bloq
 	{
 	public:
 		ModExpression(const Interpreter& interpreter, int& i);
-		virtual std::unique_ptr<Value> Evaluate() const override;
+		virtual std::shared_ptr<Value> Evaluate(Interpreter& interpreter) const override;
 		virtual void ToCode(std::ostream& out) const override;
 	};
 
@@ -86,7 +86,7 @@ namespace bloq
 	{
 	public:
 		EqualExpression(const Interpreter& interpreter, int& i);
-		virtual std::unique_ptr<Value> Evaluate() const override;
+		virtual std::shared_ptr<Value> Evaluate(Interpreter& interpreter) const override;
 		virtual void ToCode(std::ostream& out) const override;
 	};
 
@@ -94,7 +94,7 @@ namespace bloq
 	{
 	public:
 		LessExpression(const Interpreter& interpreter, int& i);
-		virtual std::unique_ptr<Value> Evaluate() const override;
+		virtual std::shared_ptr<Value> Evaluate(Interpreter& interpreter) const override;
 		virtual void ToCode(std::ostream& out) const override;
 	};
 }
