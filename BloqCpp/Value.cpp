@@ -4,7 +4,7 @@ namespace bloq
 {
 	std::ostream& operator<<(std::ostream& out, const Value& value)
 	{
-		value.ToCode(out);
+		value.ToString(out);
 		return out;
 	}
 
@@ -13,7 +13,7 @@ namespace bloq
 		this->value = value;
 	}
 
-	void IntValue::ToCode(std::ostream& out) const
+	void IntValue::ToString(std::ostream& out) const
 	{
 		out << value;
 	}
@@ -23,7 +23,7 @@ namespace bloq
 		this->value = value;
 	}
 
-	void BoolValue::ToCode(std::ostream& out) const
+	void BoolValue::ToString(std::ostream& out) const
 	{
 		out << std::boolalpha << value << std::noboolalpha;
 	}
@@ -33,7 +33,7 @@ namespace bloq
 		this->value = value;
 	}
 
-	void StringValue::ToCode(std::ostream& out) const
+	void StringValue::ToString(std::ostream& out) const
 	{
 		out << value.substr(1, value.length() - 2);
 	}

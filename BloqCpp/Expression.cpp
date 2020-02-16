@@ -48,7 +48,7 @@ namespace bloq
 
 	std::ostream& operator<<(std::ostream& out, const Expression& expression)
 	{
-		expression.ToCode(out);
+		expression.ToString(out);
 		return out;
 	}
 
@@ -99,7 +99,7 @@ namespace bloq
         return temp;
 	}
 
-	void IncrementExpression::ToCode(std::ostream& out) const
+	void IncrementExpression::ToString(std::ostream& out) const
 	{
 		out << "++ " << *right;
 	}
@@ -114,7 +114,7 @@ namespace bloq
 		return std::make_shared<IntValue>(value);
 	}
 
-	void IntLiteralExpression::ToCode(std::ostream& out) const
+	void IntLiteralExpression::ToString(std::ostream& out) const
 	{
 		out << value;
 	}
@@ -129,7 +129,7 @@ namespace bloq
 		return std::make_shared<StringValue>(value);
 	}
 
-	void StringLiteralExpression::ToCode(std::ostream& out) const
+	void StringLiteralExpression::ToString(std::ostream& out) const
 	{
 		out << value;
 	}
@@ -147,7 +147,7 @@ namespace bloq
 		return interpreter.variables[identifier];
 	}
 
-	void IdentifierExpression::ToCode(std::ostream& out) const
+	void IdentifierExpression::ToString(std::ostream& out) const
 	{
 		out << identifier;
 	}
@@ -171,7 +171,7 @@ namespace bloq
 		return std::make_shared<IntValue>(lvalue->value % rvalue->value);
 	}
 
-	void ModExpression::ToCode(std::ostream& out) const
+	void ModExpression::ToString(std::ostream& out) const
 	{
 		out << *left << " % " << *right;
 	}
@@ -195,7 +195,7 @@ namespace bloq
 		return std::make_shared<BoolValue>(lvalue->value == rvalue->value);
 	}
 
-	void EqualExpression::ToCode(std::ostream& out) const
+	void EqualExpression::ToString(std::ostream& out) const
 	{
 		out << *left << " == " << *right;
 	}
@@ -219,7 +219,7 @@ namespace bloq
 		return std::make_shared<BoolValue>(lvalue->value < rvalue->value);
 	}
 
-	void LessExpression::ToCode(std::ostream& out) const
+	void LessExpression::ToString(std::ostream& out) const
 	{
 		out << *left << " < " << *right;
 	}

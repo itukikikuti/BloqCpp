@@ -8,6 +8,8 @@ namespace bloq
 		{
 		case TokenType::If:
 			return std::make_unique<IfStatement>(interpreter, i);
+        case TokenType::While:
+            return std::make_unique<WhileStatement>(interpreter, i);
 		case TokenType::Print:
 			return std::make_unique<PrintStatement>(interpreter, i);
         case TokenType::Int:
@@ -19,7 +21,7 @@ namespace bloq
 
 	std::ostream& operator<<(std::ostream& out, const Statement& statement)
 	{
-		statement.ToCode(out);
+		statement.ToString(out);
 		return out;
 	}
 
@@ -44,7 +46,7 @@ namespace bloq
 		}
 	}
 
-	void RootStatement::ToCode(std::ostream& out) const
+	void RootStatement::ToString(std::ostream& out) const
 	{
 		for (auto& statement : statements)
 		{
@@ -77,7 +79,7 @@ namespace bloq
 		}
 	}
 
-	void BlockStatement::ToCode(std::ostream& out) const
+	void BlockStatement::ToString(std::ostream& out) const
 	{
 		for (auto& statement : statements)
 		{
@@ -87,40 +89,103 @@ namespace bloq
 
 	IfStatement::IfStatement(const Interpreter& interpreter, int& i)
 	{
+        do
+        {
+            ++i;
+            auto condition = Expression::Parse(Priority::Lowest, interpreter, i);
+            ++i;
+            // make_uniqueでinitializer_listが使えねえからこうなった(きったねえ)
+            auto then = std::unique_ptr<BlockStatement>(new BlockStatement(interpreter, i, { TokenType::Elseif, TokenType::Else, TokenType::End }));
+            
+            pairs.emplace_back(condition, then);
+        }
+        while (interpreter.GetToken(i).type == TokenType::Elseif);
+        
+        if (interpreter.GetToken(i).type == TokenType::Else)
+        {
+            ++i;
+            elseStatements = std::unique_ptr<BlockStatement>(new BlockStatement(interpreter, i, { TokenType::End }));
+        }
+        
 		++i;
-		auto condition = Expression::Parse(Priority::Lowest, interpreter, i);
-		++i;
-		// make_uniqueでinitializer_listが使えねえからこうなった(きったねえ)
-		auto then = std::unique_ptr<BlockStatement>(new BlockStatement(interpreter, i, { TokenType::End }));
-		++i;
-
-		pairs.emplace_back(condition, then);
 	}
 
 	void IfStatement::Evaluate(Interpreter& interpreter) const
 	{
-		auto temp = pairs[0].condition->Evaluate(interpreter);
-		BoolValue* value = dynamic_cast<BoolValue*>(temp.get());
+        for (auto& pair : pairs)
+        {
+            auto temp = pair.condition->Evaluate(interpreter);
+            BoolValue* value = dynamic_cast<BoolValue*>(temp.get());
 
-		if (value == nullptr)
-		{
-			throw std::runtime_error("");
-		}
+            if (value == nullptr)
+            {
+                throw std::runtime_error("");
+            }
+            
+            if (value->value)
+            {
+                pair.then->Evaluate(interpreter);
+                return;
+            }
+        }
 
-		if (value->value)
-		{
-			pairs[0].then->Evaluate(interpreter);
-		}
-		else
-		{
-			std::cout << "else" << std::endl;
-		}
+        elseStatements->Evaluate(interpreter);
 	}
 
-	void IfStatement::ToCode(std::ostream& out) const
+	void IfStatement::ToString(std::ostream& out) const
 	{
-		out << "if " << *pairs[0].condition << std::endl << *pairs[0].then << "end";
+		out << "if " << *pairs[0].condition << std::endl << *pairs[0].then;
+        
+        for (int i = 1; i < pairs.size(); i++)
+        {
+            out << "elseif " << *pairs[i].condition << std::endl << *pairs[i].then;
+        }
+        
+        if (elseStatements)
+        {
+            out << "else" << std::endl << *elseStatements;
+        }
+        
+        out << "end";
 	}
+
+    WhileStatement::WhileStatement(const Interpreter& interpreter, int& i)
+    {
+        ++i;
+        condition = Expression::Parse(Priority::Lowest, interpreter, i);
+        ++i;
+        // make_uniqueでinitializer_listが使えねえからこうなった(きったねえ)
+        then = std::unique_ptr<BlockStatement>(new BlockStatement(interpreter, i, { TokenType::End }));
+        ++i;
+    }
+
+    void WhileStatement::Evaluate(Interpreter& interpreter) const
+    {
+        while (true)
+        {
+            auto temp = condition->Evaluate(interpreter);
+            BoolValue* value = dynamic_cast<BoolValue*>(temp.get());
+
+            if (value == nullptr)
+            {
+                throw std::runtime_error("");
+            }
+
+            if (value->value)
+            {
+                then->Evaluate(interpreter);
+            }
+            else
+            {
+                break;
+            }
+        }
+    }
+
+    void WhileStatement::ToString(std::ostream& out) const
+    {
+        out << "while " << *condition << std::endl << *then << "end";
+    }
 
 	PrintStatement::PrintStatement(const Interpreter& interpreter, int& i)
 	{
@@ -134,7 +199,7 @@ namespace bloq
 		std::cout << *expression->Evaluate(interpreter) << std::endl;
 	}
 
-	void PrintStatement::ToCode(std::ostream& out) const
+	void PrintStatement::ToString(std::ostream& out) const
 	{
 		out << "print " << *expression;
 	}
@@ -150,7 +215,7 @@ namespace bloq
 		expression->Evaluate(interpreter);
 	}
 
-	void ExpressionStatement::ToCode(std::ostream& out) const
+	void ExpressionStatement::ToString(std::ostream& out) const
 	{
 		out << *expression;
 	}
@@ -170,7 +235,7 @@ namespace bloq
         interpreter.variables.emplace(identifier, std::make_shared<IntValue>(0));
     }
 
-    void IntStatement::ToCode(std::ostream& out) const
+    void IntStatement::ToString(std::ostream& out) const
     {
         out << "int " << identifier;
     }

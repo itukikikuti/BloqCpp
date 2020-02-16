@@ -1,11 +1,13 @@
 int i
-int j
-++ j
-++ j
-++ i
-if j == 2
-print "aaa"
-print "bbb"
-print i
-print j
+while i < 100
+    if i % 15 == 0
+        print "FizzBuzz"
+    elseif i % 3 == 0
+        print "Fizz"
+    elseif i % 5 == 0
+        print "Buzz"
+    else
+        print i
+    end
+    ++ i
 end
